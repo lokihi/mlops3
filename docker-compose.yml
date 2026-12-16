@@ -1,0 +1,60 @@
+services:
+  postgres:
+    image: postgres:16.6
+    environment:
+      POSTGRES_DB: nimbusdesk
+      POSTGRES_USER: nimbus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only-change-me}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nimbus -d nimbusdesk"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    ports: ["6333:6333"]
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.65.0
+    ports: ["16686:16686", "4317:4317", "4318:4318"]
+
+  domain:
+    build: .
+    command: uvicorn app.domain:app --host 0.0.0.0 --port 8001
+    ports: ["8001:8001"]
+    volumes: ["./data:/app/data"]
+    environment:
+      PYTHONPATH: /app
+      STATE_FILE: /app/data/service_state.json
+      DOMAIN_DB: /app/data/domain.db
+      AUTH_TOKENS: ${AUTH_TOKENS:-alice:alice-token,anton:anton-token,olga:olga-token,boris:boris-token}
+
+  app:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    ports: ["8000:8000"]
+    volumes: ["./data:/app/data", "./results:/app/results", "./config:/app/config"]
+    environment:
+      PYTHONPATH: /app
+      DOMAIN_URL: http://domain:8001
+      DATABASE_URL: postgresql://nimbus:${POSTGRES_PASSWORD:-local-only-change-me}@postgres:5432/nimbusdesk
+      QDRANT_URL: http://qdrant:6333
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      AUTH_TOKENS: ${AUTH_TOKENS:-alice:alice-token,anton:anton-token,olga:olga-token,boris:boris-token}
+    depends_on:
+      postgres: {condition: service_healthy}
+      qdrant: {condition: service_started}
+      domain: {condition: service_started}
+      jaeger: {condition: service_started}
+
+volumes:
+  postgres_data:
+  qdrant_data:

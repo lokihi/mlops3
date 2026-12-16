@@ -1,0 +1,10 @@
+{
+  "version": "tools-v1",
+  "tools": {
+    "search_knowledge": {"arguments": {"query": "string"}, "access": "current documents visible to authenticated tenant"},
+    "get_account": {"arguments": {}, "access": "tenant derived from bearer token"},
+    "get_service_status": {"arguments": {"service_id": "upload|auth|search"}, "access": "tenant region derived from bearer token"},
+    "get_ticket": {"arguments": {"ticket_id": "string"}, "access": "owner or same-tenant operator"},
+    "create_ticket": {"arguments": {"proposal_id": "string"}, "access": "explicit confirmation endpoint only; idempotent"}
+  }
+}

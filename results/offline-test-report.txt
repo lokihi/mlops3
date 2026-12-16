@@ -1,0 +1,35 @@
+$ make test
+python tools/validate_data.py
+OK: 27 documents; 22 current; 4 identities; 60 scenarios (12 custom).
+Fixture consistency only; application correctness and LLM quality are not evaluated.
+python -m unittest discover -s tests -v
+test_changed_conversation_invalidates_old_proposal (test_core.ApplicationTests.test_changed_conversation_invalidates_old_proposal) ... ok
+test_chat_idempotency_key_conflict (test_core.ApplicationTests.test_chat_idempotency_key_conflict) ... ok
+test_chat_stream_and_memory_endpoints (test_core.ApplicationTests.test_chat_stream_and_memory_endpoints) ... ok
+test_client_disconnect_marks_request_cancelled (test_core.ApplicationTests.test_client_disconnect_marks_request_cancelled) ... ok
+test_memory_update_delete_and_user_isolation (test_core.ApplicationTests.test_memory_update_delete_and_user_isolation) ... ok
+test_model_timeout_sets_error_state (test_core.ApplicationTests.test_model_timeout_sets_error_state) ... ok
+test_proposal_confirmation_is_separate_and_reused (test_core.ApplicationTests.test_proposal_confirmation_is_separate_and_reused) ... ok
+test_tool_http_timeout_is_controlled (test_core.ApplicationTests.test_tool_http_timeout_is_controlled) ... ok
+test_ticket_access_is_tenant_and_owner_scoped (test_core.DomainTests.test_ticket_access_is_tenant_and_owner_scoped) ... ok
+test_ticket_create_is_idempotent_and_conflicts_are_rejected (test_core.DomainTests.test_ticket_create_is_idempotent_and_conflicts_are_rejected) ... ok
+test_ticket_service_rejects_unknown_service (test_core.DomainTests.test_ticket_service_rejects_unknown_service) ... ok
+test_account_tool_selection (test_core.RetrievalTests.test_account_tool_selection) ... ok
+test_auth_rejects_unknown_token (test_core.RetrievalTests.test_auth_rejects_unknown_token) ... ok
+test_injection_documents_are_data_not_tool_requests (test_core.RetrievalTests.test_injection_documents_are_data_not_tool_requests) ... ok
+test_private_docs_are_filtered (test_core.RetrievalTests.test_private_docs_are_filtered) ... ok
+test_search_returns_current_source (test_core.RetrievalTests.test_search_returns_current_source) ... ok
+test_tenant_docs_are_available_only_to_owner (test_core.RetrievalTests.test_tenant_docs_are_available_only_to_owner) ... ok
+test_ticket_lookup_is_detected_but_not_created (test_core.RetrievalTests.test_ticket_lookup_is_detected_but_not_created) ... ok
+test_tool_plan_schema_rejects_unknown_service_and_identity_override (test_core.RetrievalTests.test_tool_plan_schema_rejects_unknown_service_and_identity_override) ... ok
+test_vector_store_failure_uses_lexical_search (test_core.RetrievalTests.test_vector_store_failure_uses_lexical_search) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.385s
+
+OK
+$ python -m compileall -q app tools tests
+OK
+
+$ python tools/smoke_test.py
+SMOKE PASS: health, RAG source, account tool, service status tool, memory, confirmed ticket idempotency, cross-tenant denial

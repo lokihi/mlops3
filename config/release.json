@@ -1,0 +1,10 @@
+{
+  "application_version": "1.0.0",
+  "baseline_config": "baseline-v1",
+  "candidate_config": "candidate-v1",
+  "prompt_version": "support-v1",
+  "tool_schema_version": "tools-v1",
+  "knowledge_index_version": "knowledge-v1",
+  "embedding_model": "text-embedding-3-small",
+  "tool_prompt_version": "tool-plan-v1"
+}
