@@ -3,6 +3,5 @@ __pycache__/
 *.py[cod]
 .venv/
 data/*.db
-results/evaluations/*.json
 results/load/*.json
 results/traces/*
